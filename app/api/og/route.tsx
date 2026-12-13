@@ -86,22 +86,24 @@ export async function POST(req: NextRequest) {
             height: "100%",
             backgroundColor: "#1A2420",
             display: "flex",
+            flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            padding: 44,
+            padding: "36px 44px 26px",
             fontFamily: "Outfit",
           }}
         >
           <div
             style={{
               width: "100%",
-              height: "100%",
+              flex: 1,
               backgroundColor: "#FAFAF8",
               borderRadius: 44,
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
-              padding: "56px 64px 48px",
+              justifyContent: "center",
+              padding: "56px 64px 44px",
               boxShadow: "0 32px 64px rgba(0,0,0,0.28)",
             }}
           >
@@ -122,7 +124,7 @@ export async function POST(req: NextRequest) {
                 src={photoSrc}
                 width={300}
                 height={300}
-                style={{ objectFit: "cover" }}
+                style={{ objectFit: "cover", borderRadius: 150 }}
               />
             </div>
 
@@ -151,6 +153,7 @@ export async function POST(req: NextRequest) {
                 lineHeight: 1.05,
                 maxWidth: 840,
                 display: "flex",
+                flexShrink: 0,
               }}
             >
               {data.character_name}
@@ -165,6 +168,7 @@ export async function POST(req: NextRequest) {
                 textAlign: "center",
                 display: "flex",
                 gap: 10,
+                flexShrink: 0,
               }}
             >
               <span style={{ display: "flex", fontStyle: "italic" }}>{data.title}</span>
@@ -280,27 +284,44 @@ export async function POST(req: NextRequest) {
                 lineHeight: 1.35,
                 maxWidth: 780,
                 display: "flex",
+                flexShrink: 0,
               }}
             >
               {`"${data.share_line}"`}
             </div>
 
-            {/* CTA watermark — 굵고 크게 */}
-            <div
+          </div>
+
+          {/* 워터마크 — 카드 아래 여백에 조용히 각인 */}
+          <div
+            style={{
+              height: 30,
+              marginTop: 12,
+              display: "flex",
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 10,
+            }}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#B7C6BA">
+              <ellipse cx="5.2" cy="10.2" rx="2.2" ry="2.8" />
+              <ellipse cx="10.1" cy="6.6" rx="2.2" ry="3" />
+              <ellipse cx="15.6" cy="6.9" rx="2.2" ry="3" />
+              <ellipse cx="20" cy="11" rx="2.2" ry="2.8" />
+              <path d="M12.6 11.4c2.6 0 5.4 2.1 6.6 4.4 1.2 2.4-.3 5-3 5-1.5 0-2.6-.6-3.7-.6-1.1 0-2.2.6-3.7.6-2.7 0-4.2-2.6-3-5 1.2-2.3 4-4.4 6.8-4.4z" />
+            </svg>
+            <span
               style={{
-                marginTop: "auto",
-                fontSize: 20,
-                color: "#2E3D34",
-                letterSpacing: 2,
-                fontWeight: 700,
                 display: "flex",
-                gap: 8,
-                alignItems: "center",
+                fontSize: 22,
+                letterSpacing: 3.5,
+                fontWeight: 600,
+                color: "#B7C6BA",
               }}
             >
-              <span style={{ display: "flex" }}>→</span>
-              <span style={{ display: "flex" }}>pawlabo.com</span>
-            </div>
+              pawlabo.com
+            </span>
           </div>
         </div>
       ),
