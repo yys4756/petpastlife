@@ -2,18 +2,19 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { translations, type Lang } from "@/lib/translations";
+import { ContactForm } from "./ContactForm";
 
 const BASE = "https://pawlabo.com";
 
 export const metadata: Metadata = {
   title: "Contact Paw Labo — Feedback, Privacy Questions & Partnerships",
   description:
-    "Email Paw Labo about feedback, privacy and data questions, bugs, or partnerships. Every message reaches a person, and we usually reply within two business days.",
+    "Send Paw Labo a message about feedback, privacy and data questions, bugs, or partnerships. Every message reaches a person, and we usually reply within two business days.",
   alternates: { canonical: `${BASE}/contact` },
   openGraph: {
     title: "Contact Paw Labo — Feedback, Privacy Questions & Partnerships",
     description:
-      "Email Paw Labo about feedback, privacy and data questions, bugs, or partnerships. We usually reply within two business days.",
+      "Send Paw Labo a message about feedback, privacy and data questions, bugs, or partnerships. We usually reply within two business days.",
     url: `${BASE}/contact`,
     type: "website",
     siteName: "Paw Labo",
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Contact Paw Labo — Feedback, Privacy Questions & Partnerships",
     description:
-      "Email Paw Labo about feedback, privacy and data questions, bugs, or partnerships.",
+      "Send Paw Labo a message about feedback, privacy and data questions, bugs, or partnerships.",
   },
 };
 
@@ -41,12 +42,8 @@ export default async function ContactPage() {
           </div>
 
           <Section title={t.s1Title[lang]}>
-            {t.s1Prefix[lang]}{" "}
-            <a href="mailto:rs21140@hanyang.ac.kr" style={{ color: "#6B1F2C", fontWeight: 600 }}>
-              rs21140@hanyang.ac.kr
-            </a>
-            <br />
-            {t.s1After[lang]}
+            <p style={{ marginTop: 0 }}>{t.s1Body[lang]}</p>
+            <ContactForm lang={lang} />
           </Section>
 
           <Section title={t.s2Title[lang]}>{t.s2Body[lang]}</Section>
