@@ -117,6 +117,7 @@ export const translations = {
       en: "Built with love for pet owners everywhere. Questions or feedback?",
       ko: "전 세계 반려동물 주인들을 위해 사랑을 담아 만들었습니다. 질문이나 피드백이 있으신가요?",
     },
+    s5Link: { en: "Send us a message", ko: "메시지 보내기" },
     tryItNow: { en: "← Try it now", ko: "← 지금 체험하기" },
   },
   contact: {
@@ -125,14 +126,43 @@ export const translations = {
       en: "Questions, feedback, or a bug to report? Every message reaches a person, and we usually answer within two business days.",
       ko: "질문, 피드백, 오류 제보 모두 환영합니다. 보내주신 메시지는 사람이 직접 읽고, 영업일 기준 2일 이내에 답변드립니다.",
     },
-    s1Title: { en: "Email", ko: "이메일" },
-    s1Prefix: {
-      en: "The fastest way to reach us is email:",
-      ko: "가장 빠른 연락 방법은 이메일입니다:",
+    s1Title: { en: "Send a Message", ko: "메시지 보내기" },
+    s1Body: {
+      en: "Pick a topic and write below. Every message reaches a person, and we usually answer within two business days.",
+      ko: "주제를 고르고 아래에 내용을 적어 주세요. 보내주신 메시지는 사람이 직접 읽고, 영업일 기준 2일 이내에 답변드립니다.",
     },
-    s1After: {
-      en: "Please put the topic in the subject line — for example \"Bug report\", \"Privacy question\", or \"Partnership\" — so your message lands in the right pile.",
-      ko: "제목에 \"오류 제보\", \"개인정보 문의\", \"제휴\"처럼 주제를 적어 주시면 메시지를 더 빠르게 분류할 수 있습니다.",
+    formName: { en: "Your name", ko: "이름" },
+    formNamePlaceholder: { en: "Jane Doe", ko: "홍길동" },
+    formEmail: { en: "Your email", ko: "이메일" },
+    formEmailPlaceholder: { en: "you@example.com", ko: "you@example.com" },
+    formTopic: { en: "Topic", ko: "주제" },
+    formMessage: { en: "Message", ko: "메시지" },
+    formMessagePlaceholder: {
+      en: "What would you like to tell us? The more detail, the faster we can help.",
+      ko: "전하고 싶은 내용을 적어 주세요. 자세할수록 더 빠르게 도와드릴 수 있습니다.",
+    },
+    topicGeneral: { en: "General feedback", ko: "일반 피드백" },
+    topicBug: { en: "Bug report", ko: "오류 제보" },
+    topicPrivacy: { en: "Privacy & data question", ko: "개인정보·데이터 문의" },
+    topicPartnership: { en: "Partnership & press", ko: "제휴·보도" },
+    formSend: { en: "Send message", ko: "메시지 보내기" },
+    formSending: { en: "Sending…", ko: "보내는 중…" },
+    formSuccess: {
+      en: "Thanks — your message is in. We usually reply within two business days.",
+      ko: "감사합니다. 메시지가 접수되었습니다. 영업일 기준 2일 이내에 답변드리겠습니다.",
+    },
+    formError: {
+      en: "Something went wrong. Please check the fields and try again.",
+      ko: "문제가 발생했습니다. 입력 내용을 확인하고 다시 시도해 주세요.",
+    },
+    formInvalidEmail: {
+      en: "Please enter a valid email address.",
+      ko: "올바른 이메일 주소를 입력해 주세요.",
+    },
+    formRequired: { en: "Please fill in every field.", ko: "모든 항목을 입력해 주세요." },
+    formPrivacyNote: {
+      en: "Your name and email are used only to reply to this message.",
+      ko: "이름과 이메일은 이 메시지에 답변하기 위해서만 사용됩니다.",
     },
     s2Title: { en: "General Feedback", ko: "일반 피드백" },
     s2Body: {
@@ -229,7 +259,15 @@ export const translations = {
       ko: "본 서비스는 13세 미만 아동을 대상으로 하지 않습니다. 당사는 13세 미만 아동의 개인정보를 의도적으로 수집하지 않습니다.",
     },
     s7Title: { en: "Contact", ko: "문의" },
-    s7Prefix: { en: "If you have questions about this policy, contact us at", ko: "이 정책에 관한 질문이 있으시면 아래로 연락해 주세요:" },
+    s7Prefix: {
+      en: "If you have questions about this policy, or want to exercise a right described here, use the",
+      ko: "이 정책에 관한 질문이 있으시거나 여기에 설명된 권리를 행사하시려면",
+    },
+    s7Link: { en: "contact page", ko: "문의 페이지" },
+    s7After: {
+      en: " to reach us. We usually reply within two business days.",
+      ko: "를 통해 연락해 주시면 영업일 기준 2일 이내에 답변드리겠습니다.",
+    },
     back: { en: "← Back to Paw Labo", ko: "← Paw Labo로 돌아가기" },
   },
   terms: {
@@ -272,7 +310,9 @@ export const translations = {
       ko: "당사는 언제든지 약관을 변경할 수 있습니다. 변경 후 서비스를 계속 이용하면 새 약관에 동의한 것으로 간주됩니다.",
     },
     s8Title: { en: "Contact", ko: "문의" },
-    s8Body: { en: "Questions?", ko: "문의 사항이 있으신가요?" },
+    s8Body: { en: "Questions about these Terms? Use the", ko: "이 약관에 관해 궁금한 점이 있으시면" },
+    s8Link: { en: "contact page", ko: "문의 페이지" },
+    s8After: { en: ".", ko: "로 연락해 주세요." },
     back: { en: "← Back to Paw Labo", ko: "← Paw Labo로 돌아가기" },
   },
 } as const;

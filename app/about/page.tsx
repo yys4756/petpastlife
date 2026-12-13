@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { translations, type Lang } from "@/lib/translations";
 
 const BASE = "https://pawlabo.com";
@@ -55,9 +56,9 @@ export default async function AboutPage() {
 
           <Section title={t.s5Title[lang]}>
             {t.s5Body[lang]}{" "}
-            <a href="mailto:rs21140@hanyang.ac.kr" style={{ color: "#6B1F2C" }}>
-              rs21140@hanyang.ac.kr
-            </a>
+            <Link href="/contact" style={{ color: "#6B1F2C", fontWeight: 600 }}>
+              {t.s5Link[lang]}
+            </Link>
           </Section>
         </div>
 

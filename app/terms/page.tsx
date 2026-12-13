@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { translations, type Lang } from "@/lib/translations";
 
 const BASE = "https://pawlabo.com";
@@ -70,9 +71,10 @@ export default async function TermsPage() {
 
           <Section title={t.s8Title[lang]}>
             {t.s8Body[lang]}{" "}
-            <a href="mailto:rs21140@hanyang.ac.kr" style={{ color: "#6B1F2C" }}>
-              rs21140@hanyang.ac.kr
-            </a>
+            <Link href="/contact" style={{ color: "#6B1F2C", fontWeight: 600 }}>
+              {t.s8Link[lang]}
+            </Link>
+            {t.s8After[lang]}
           </Section>
         </div>
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { translations, type Lang } from "@/lib/translations";
 
 const BASE = "https://pawlabo.com";
@@ -98,9 +99,10 @@ export default async function PrivacyPage() {
 
           <Section title={t.s7Title[lang]}>
             {t.s7Prefix[lang]}{" "}
-            <a href="mailto:rs21140@hanyang.ac.kr" style={{ color: "#6B1F2C" }}>
-              rs21140@hanyang.ac.kr
-            </a>
+            <Link href="/contact" style={{ color: "#6B1F2C", fontWeight: 600 }}>
+              {t.s7Link[lang]}
+            </Link>
+            {t.s7After[lang]}
           </Section>
         </div>
 
