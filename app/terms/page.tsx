@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     url: `${BASE}/terms`,
     type: "website",
   },
-  robots: { index: false, follow: true },
+  robots: { index: true, follow: true },
 };
 
 export default async function TermsPage() {
@@ -79,6 +79,14 @@ export default async function TermsPage() {
         <p className="footer-note" style={{ marginTop: "1.5rem" }}>
           <a href="/" style={{ color: "rgba(255,255,255,0.6)" }}>
             {t.back[lang]}
+          </a>
+          {" · "}
+          <a href="/privacy" style={{ color: "rgba(255,255,255,0.6)" }}>
+            {translations.privacy.title[lang]}
+          </a>
+          {" · "}
+          <a href="/contact" style={{ color: "rgba(255,255,255,0.6)" }}>
+            {translations.home.contact[lang]}
           </a>
         </p>
       </div>

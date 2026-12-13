@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     url: `${BASE}/privacy`,
     type: "website",
   },
-  robots: { index: false, follow: true },
+  robots: { index: true, follow: true },
 };
 
 export default async function PrivacyPage() {
@@ -70,6 +70,28 @@ export default async function PrivacyPage() {
             {t.s5Body[lang]}
           </Section>
 
+          <Section title={t.s5bTitle[lang]}>
+            {t.s5bBody1[lang]}
+            <a
+              href="https://adssettings.google.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "#6B1F2C" }}
+            >
+              {t.s5bLink1[lang]}
+            </a>
+            {t.s5bBody2[lang]}
+            <a
+              href="https://www.aboutads.info/choices/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "#6B1F2C" }}
+            >
+              {t.s5bLink2[lang]}
+            </a>
+            {t.s5bBody3[lang]}
+          </Section>
+
           <Section title={t.s6Title[lang]}>
             {t.s6Body[lang]}
           </Section>
@@ -85,6 +107,14 @@ export default async function PrivacyPage() {
         <p className="footer-note" style={{ marginTop: "1.5rem" }}>
           <a href="/" style={{ color: "rgba(255,255,255,0.6)" }}>
             {t.back[lang]}
+          </a>
+          {" · "}
+          <a href="/terms" style={{ color: "rgba(255,255,255,0.6)" }}>
+            {translations.terms.title[lang]}
+          </a>
+          {" · "}
+          <a href="/contact" style={{ color: "rgba(255,255,255,0.6)" }}>
+            {translations.home.contact[lang]}
           </a>
         </p>
       </div>

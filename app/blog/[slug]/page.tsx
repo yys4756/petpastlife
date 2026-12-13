@@ -280,6 +280,10 @@ export default async function PostPage({ params }: Props) {
           <Link href="/" style={{ color: "rgba(255,255,255,0.6)" }}>
             {t.tryPastLife[lang]}
           </Link>
+          {" · "}
+          <Link href="/contact" style={{ color: "rgba(255,255,255,0.6)" }}>
+            {translations.home.contact[lang]}
+          </Link>
         </p>
       </div>
       <script

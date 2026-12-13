@@ -311,6 +311,10 @@ export default async function CatPastLifePage() {
             {isKo ? "강아지 전생" : "Dog Past Life"}
           </Link>
           {" · "}
+          <Link href="/contact" style={{ color: "rgba(255,255,255,0.6)" }}>
+            {isKo ? "문의" : "Contact"}
+          </Link>
+          {" · "}
           <Link href="/" style={{ color: "rgba(255,255,255,0.6)" }}>
             {isKo ? "홈" : "Home"}
           </Link>

@@ -129,6 +129,8 @@ export function HoroscopePageClient({ lang }: { lang: Lang }) {
             <a href="/" style={{ color: "rgba(255,255,255,0.6)" }}>{t.backPastLife[lang]}</a>
             {" · "}
             <a href="/blog" style={{ color: "rgba(255,255,255,0.6)" }}>{translations.nav.blog[lang]}</a>
+            {" · "}
+            <a href="/contact" style={{ color: "rgba(255,255,255,0.6)" }}>{translations.home.contact[lang]}</a>
           </p>
         </div>
       </main>
@@ -224,6 +226,8 @@ export function HoroscopePageClient({ lang }: { lang: Lang }) {
           <a href="/blog" style={{ color: "rgba(255,255,255,0.5)" }}>{translations.nav.blog[lang]}</a>
           {" · "}
           <a href="/privacy" style={{ color: "rgba(255,255,255,0.5)" }}>{translations.home.privacy[lang]}</a>
+          {" · "}
+          <a href="/contact" style={{ color: "rgba(255,255,255,0.5)" }}>{translations.home.contact[lang]}</a>
         </p>
       </div>
     </main>
