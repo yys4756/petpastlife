@@ -39,6 +39,7 @@ export const translations = {
     faqTitle: { en: "Frequently Asked Questions", ko: "자주 묻는 질문" },
     footerNote: { en: "For entertainment only · Free forever", ko: "오락 목적 전용 · 영원히 무료" },
     about: { en: "About", ko: "소개" },
+    contact: { en: "Contact", ko: "문의" },
     privacy: { en: "Privacy", ko: "개인정보처리방침" },
     terms: { en: "Terms", ko: "이용약관" },
   },
@@ -118,9 +119,61 @@ export const translations = {
     },
     tryItNow: { en: "← Try it now", ko: "← 지금 체험하기" },
   },
+  contact: {
+    title: { en: "Contact Paw Labo", ko: "Paw Labo 문의" },
+    subtitle: {
+      en: "Questions, feedback, or a bug to report? Every message reaches a person, and we usually answer within two business days.",
+      ko: "질문, 피드백, 오류 제보 모두 환영합니다. 보내주신 메시지는 사람이 직접 읽고, 영업일 기준 2일 이내에 답변드립니다.",
+    },
+    s1Title: { en: "Email", ko: "이메일" },
+    s1Prefix: {
+      en: "The fastest way to reach us is email:",
+      ko: "가장 빠른 연락 방법은 이메일입니다:",
+    },
+    s1After: {
+      en: "Please put the topic in the subject line — for example \"Bug report\", \"Privacy question\", or \"Partnership\" — so your message lands in the right pile.",
+      ko: "제목에 \"오류 제보\", \"개인정보 문의\", \"제휴\"처럼 주제를 적어 주시면 메시지를 더 빠르게 분류할 수 있습니다.",
+    },
+    s2Title: { en: "General Feedback", ko: "일반 피드백" },
+    s2Body: {
+      en: "Tell us what worked, what felt confusing, or what you would like Paw Labo to build next — new species, new tools, better sharing. Bug reports are welcome too: include the browser and device you were using, roughly what time it happened, and what you expected to see. That is usually enough for us to reproduce the problem.",
+      ko: "좋았던 점, 헷갈렸던 점, 앞으로 있었으면 하는 기능(새 동물 종류, 새 도구, 공유 방식 개선 등)을 알려 주세요. 오류 제보 시에는 사용한 브라우저와 기기, 발생 시각, 기대했던 동작을 함께 적어 주시면 문제를 재현하기 쉽습니다.",
+    },
+    s3Title: { en: "Privacy & Data Questions", ko: "개인정보 및 데이터 문의" },
+    s3Body: {
+      en: "Paw Labo does not store the photos you upload. A photo is sent to Google's AI to generate the story and discarded once the reading is shown. If you want to know exactly what is collected, how the language cookie works, or what our third-party AI provider does with a request, the",
+      ko: "Paw Labo는 업로드한 사진을 저장하지 않습니다. 사진은 이야기 생성을 위해 Google AI로 전송되고 결과가 표시된 뒤 폐기됩니다. 어떤 정보를 수집하는지, 언어 쿠키가 어떻게 동작하는지, 제3자 AI 제공업체가 요청을 어떻게 처리하는지는",
+    },
+    s3Link: { en: "Privacy Policy", ko: "개인정보처리방침" },
+    s3Middle: {
+      en: "answers all of it in detail. If something there is still unclear, or you believe a request was mishandled, write to us and we will look into it.",
+      ko: "에서 자세히 확인하실 수 있습니다. 그래도 궁금한 점이 있거나 요청이 잘못 처리됐다고 생각되면 메일로 알려 주세요. 직접 확인하겠습니다.",
+    },
+    s4Title: { en: "Partnerships & Press", ko: "제휴 및 보도" },
+    s4Body: {
+      en: "We are open to collaborations with pet brands, veterinarians, animal shelters, educators, and writers — as well as press inquiries about the project. Write with a short description of what you have in mind, the audience you reach, and a timeline, and we will reply with what is possible.",
+      ko: "반려동물 브랜드, 수의사, 보호소, 교육자, 작가와의 협업과 프로젝트 관련 취재 문의를 환영합니다. 원하시는 내용, 도달 가능한 독자층, 일정을 간단히 적어 보내주시면 가능한 범위를 회신드립니다.",
+    },
+    s5Title: { en: "Before You Write", ko: "문의 전에" },
+    s5Body: {
+      en: "A few answers already live on the site. The",
+      ko: "몇 가지 답은 이미 사이트에 있습니다.",
+    },
+    s5About: { en: "About page", ko: "소개 페이지" },
+    s5Middle1: {
+      en: "explains what Paw Labo is and how a reading is made, the",
+      ko: "에서 서비스 소개와 결과 생성 방식을, ",
+    },
+    s5Terms: { en: "Terms of Service", ko: "이용약관" },
+    s5Middle2: {
+      en: "set out the rules for using it, and the FAQ on the home page covers the questions we get most — including that every past-life reading is fictional and for entertainment only.",
+      ko: "에서 이용 규칙을 확인하실 수 있습니다. 가장 자주 받는 질문(전생 결과는 모두 허구이며 오락 목적이라는 점 포함)은 홈 화면의 FAQ에 정리되어 있습니다.",
+    },
+    tryItNow: { en: "← Try Paw Labo", ko: "← Paw Labo 체험하기" },
+  },
   privacy: {
     title: { en: "Privacy Policy", ko: "개인정보처리방침" },
-    lastUpdated: { en: "Last updated: May 2025", ko: "최종 수정: 2025년 5월" },
+    lastUpdated: { en: "Last updated: December 2026", ko: "최종 수정: 2026년 12월" },
     s1Title: { en: "Overview", ko: "개요" },
     s1Body: {
       en: `Paw Labo ("we", "our", "the Service") is a free entertainment tool that generates fictional past-life stories for pets. We are committed to protecting your privacy.`,
@@ -152,8 +205,23 @@ export const translations = {
     s4After: { en: " for details on how they handle data.", ko: "을 참고하세요." },
     s5Title: { en: "Cookies & Analytics", ko: "쿠키 및 분석" },
     s5Body: {
-      en: "We use a single cookie (NEXT_LOCALE) to remember your language preference. We do not use tracking pixels or third-party analytics.",
-      ko: "언어 설정 저장을 위해 NEXT_LOCALE 쿠키 하나만 사용합니다. 트래킹 픽셀이나 제3자 분석 도구는 사용하지 않습니다.",
+      en: "We set one cookie of our own, NEXT_LOCALE, to remember your language preference. For traffic measurement we use Vercel Analytics, which reports page views without setting cookies, and Google Analytics, which sets cookies to report aggregate usage such as which pages are read and from which country. These reports are statistical; we do not use them to identify individual visitors.",
+      ko: "당사는 언어 설정을 기억하기 위해 NEXT_LOCALE 쿠키 하나를 직접 설정합니다. 트래픽 측정에는 쿠키를 설정하지 않고 페이지 조회수를 집계하는 Vercel Analytics와, 어떤 페이지가 어느 나라에서 읽혔는지 같은 통계를 위해 쿠키를 사용하는 Google Analytics를 이용합니다. 이 보고서는 통계 목적이며, 개별 방문자를 식별하는 데 사용하지 않습니다.",
+    },
+    s5bTitle: { en: "Advertising", ko: "광고" },
+    s5bBody1: {
+      en: "This site is supported by Google AdSense. Google and its partners may use cookies, including the DoubleClick cookie, to serve ads based on your prior visits to this and other websites. You can turn off personalized advertising in ",
+      ko: "본 사이트는 Google AdSense 광고로 운영됩니다. Google과 그 파트너는 DoubleClick 쿠키를 포함한 쿠키를 사용하여 본 사이트 및 다른 웹사이트 방문 기록을 바탕으로 광고를 게재할 수 있습니다. 맞춤 광고는 ",
+    },
+    s5bLink1: { en: "Google Ads Settings", ko: "Google 광고 설정" },
+    s5bBody2: {
+      en: " or opt out of third-party vendor cookies at ",
+      ko: "에서 끄실 수 있고, 제3자 광고 쿠키는 ",
+    },
+    s5bLink2: { en: "aboutads.info", ko: "aboutads.info" },
+    s5bBody3: {
+      en: ". The photo and pet details you submit for a reading are never passed to Google for ad targeting; ad requests contain only page-level information.",
+      ko: "에서 거부하실 수 있습니다. 전생 결과를 위해 제출한 사진과 반려동물 정보는 광고 타겟팅을 위해 Google에 전달되지 않으며, 광고 요청에는 페이지 수준의 정보만 포함됩니다.",
     },
     s6Title: { en: "Children's Privacy", ko: "아동 개인정보 보호" },
     s6Body: {

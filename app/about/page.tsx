@@ -65,6 +65,10 @@ export default async function AboutPage() {
           <a href="/" style={{ color: "rgba(255,255,255,0.6)" }}>
             {t.tryItNow[lang]}
           </a>
+          {" · "}
+          <a href="/contact" style={{ color: "rgba(255,255,255,0.6)" }}>
+            {translations.home.contact[lang]}
+          </a>
         </p>
       </div>
     </main>

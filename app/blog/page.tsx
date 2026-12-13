@@ -123,6 +123,10 @@ export default async function BlogPage() {
           <a href="/" style={{ color: "rgba(255,255,255,0.6)" }}>
             {t.tryPastLife[lang]}
           </a>
+          {" · "}
+          <a href="/contact" style={{ color: "rgba(255,255,255,0.6)" }}>
+            {translations.home.contact[lang]}
+          </a>
         </p>
       </div>
     </main>

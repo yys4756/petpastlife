@@ -390,6 +390,8 @@ export function HomePageClient({
           <a href="/privacy" style={{ color: "rgba(255,255,255,0.75)" }}>{t.privacy[lang]}</a>
           {" · "}
           <a href="/terms" style={{ color: "rgba(255,255,255,0.75)" }}>{t.terms[lang]}</a>
+          {" · "}
+          <a href="/contact" style={{ color: "rgba(255,255,255,0.75)" }}>{t.contact[lang]}</a>
         </p>
       </div>
     </main>
