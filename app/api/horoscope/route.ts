@@ -84,6 +84,7 @@ The horoscope must be playful, pet-specific (use pet behaviors like napping, cha
 Rules:
 - zodiac_sign must be exactly "${zodiac}" and element must be one of Fire, Earth, Air, Water.
 - Each text field is one sentence (advice is short and funny).
+- Write any percentage with a % sign attached to the number (e.g. "a 100% chance"), never a bare number.
 - lucky_item is a household object or a treat. lucky_number is a whole number from 1 to 99.
 
 Respond ONLY with valid JSON matching this exact structure:
