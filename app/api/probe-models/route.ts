@@ -243,5 +243,159 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ img: { url: imgUrl, mime, kb: Math.round(buf.length / 1024) }, gemini: geminiResults, groq: groqResults });
   }
 
+  if (step === "expr") {
+    // full past-life request shape (8-field schema) against real models
+    const models = (sp.get("gemini") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+    const imgUrl = sp.get("img") ?? "https://pawlabo.com/opengraph-image";
+    const imgRes = await fetch(imgUrl, { signal: AbortSignal.timeout(20000) });
+    const buf = Buffer.from(await imgRes.arrayBuffer());
+    const mime = imgRes.headers.get("content-type")?.split(";")[0] ?? "image/png";
+    const b64 = buf.toString("base64");
+
+    const schema = {
+      type: "OBJECT",
+      properties: {
+        character_name: { type: "STRING" },
+        title: { type: "STRING" },
+        years: { type: "STRING" },
+        location: { type: "STRING" },
+        story: { type: "STRING" },
+        echoes: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: { photo_detail: { type: "STRING" }, past_parallel: { type: "STRING" } },
+            required: ["photo_detail", "past_parallel"],
+          },
+          minItems: 2,
+          maxItems: 2,
+        },
+        share_line: { type: "STRING" },
+        hashtags: { type: "ARRAY", items: { type: "STRING" }, minItems: 3, maxItems: 3 },
+      },
+      required: ["character_name", "title", "years", "location", "story", "echoes", "share_line", "hashtags"],
+    };
+
+    const prompt =
+      "You are an AI past-life regression specialist for pets. Read the attached photo carefully — breed, posture, expression, gaze, lighting, surroundings.\n\nGenerate a past life for the pet below.\n\nPET DETAILS\n  Name: Mochi\n  Gender: Female\n  Personality: Calm and gentle\n\nCONTENT RULES\n1. BE SPECIFIC. Invent a named character with exact years, a specific city/region, a concrete profession, and one defining historical event.\n2. The story is EXACTLY 3 sentences.\n3. Hashtags: exactly 3, no '#' prefix.\n4. PROOFREAD every field.";
+
+    const out = [];
+    for (const model of models) {
+      const r = await jfetch(
+        `${GOOGLE_BASE}/models/${model}:generateContent?key=${geminiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ inlineData: { data: b64, mimeType: mime } }, { text: prompt }] }],
+            config: undefined,
+            generationConfig: {
+              temperature: 0.95,
+              maxOutputTokens: 1000,
+              responseMimeType: "application/json",
+              responseSchema: schema,
+            },
+          }),
+        },
+        30000,
+      );
+      let parsed: Record<string, unknown> | undefined;
+      let err: string | undefined;
+      let text = "";
+      try {
+        const p = JSON.parse(r.body) as {
+          candidates?: { content?: { parts?: { text?: string }[] } }[];
+          error?: { message?: string; status?: string };
+          usageMetadata?: unknown;
+        };
+        text = p.candidates?.[0]?.content?.parts?.map((x) => x.text ?? "").join("") ?? "";
+        if (p.error) err = `${p.error.status ?? ""} ${p.error.message ?? ""}`.trim();
+        parsed = JSON.parse(text) as Record<string, unknown>;
+      } catch (e) {
+        err = err ?? `parse: ${e instanceof Error ? e.message : String(e)}`;
+      }
+      const echoes = parsed?.echoes;
+      out.push({
+        model,
+        ms: r.ms,
+        status: r.status,
+        valid: Boolean(parsed),
+        keys: parsed ? Object.keys(parsed) : undefined,
+        echoCount: Array.isArray(echoes) ? echoes.length : undefined,
+        hashtags: Array.isArray(parsed?.hashtags) ? (parsed?.hashtags as string[]).length : undefined,
+        storySentences: typeof parsed?.story === "string" ? (parsed?.story as string).split(/\.\s|\.$/).filter(Boolean).length : undefined,
+        character: parsed?.character_name,
+        raw: parsed ? undefined : trim(text || r.body, 400),
+        err: err ? trim(err, 260) : undefined,
+      });
+    }
+    return NextResponse.json({ img: { url: imgUrl, kb: Math.round(buf.length / 1024) }, results: out });
+  }
+
+  if (step === "horo") {
+    const models = (sp.get("gemini") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+    const prompt = `You are a fun, whimsical pet astrologer. Generate a daily horoscope for a cat named Mochi, born under the sign of Pisces. Today is Sunday, December 14, 2026.
+
+The horoscope must be playful, pet-specific (use pet behaviors like napping, chasing, treats, cuddles), and entertaining. Never be negative — always end on a hopeful or funny note.
+
+Respond ONLY with valid JSON matching this exact structure:
+{
+  "zodiac_sign": "Pisces",
+  "element": "<Fire|Earth|Air|Water>",
+  "today_summary": "<1 fun sentence summarizing the day>",
+  "energy": "<1 sentence about their energy/activity level today>",
+  "love": "<1 sentence about bond with humans or other pets>",
+  "fortune": "<1 sentence about food, treats, or luck>",
+  "lucky_item": "<a household object or treat>",
+  "lucky_number": <a number 1-99>,
+  "advice": "<1 short funny piece of advice for the pet>"
+}`;
+    const out = [];
+    for (const model of models) {
+      const r = await jfetch(
+        `${GOOGLE_BASE}/models/${model}:generateContent?key=${geminiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.9,
+              maxOutputTokens: 500,
+              responseMimeType: "application/json",
+            },
+          }),
+        },
+        30000,
+      );
+      let parsed: Record<string, unknown> | undefined;
+      let err: string | undefined;
+      let text = "";
+      try {
+        const p = JSON.parse(r.body) as {
+          candidates?: { content?: { parts?: { text?: string }[] } }[];
+          error?: { message?: string; status?: string };
+        };
+        text = p.candidates?.[0]?.content?.parts?.map((x) => x.text ?? "").join("") ?? "";
+        if (p.error) err = `${p.error.status ?? ""} ${p.error.message ?? ""}`.trim();
+        parsed = JSON.parse(text) as Record<string, unknown>;
+      } catch (e) {
+        err = err ?? `parse: ${e instanceof Error ? e.message : String(e)}`;
+      }
+      out.push({
+        model,
+        ms: r.ms,
+        status: r.status,
+        valid: Boolean(parsed),
+        sign: parsed?.zodiac_sign,
+        luckyNumber: parsed?.lucky_number,
+        keys: parsed ? Object.keys(parsed).length : undefined,
+        raw: parsed ? trim(text, 200) : trim(text || r.body, 400),
+        err: err ? trim(err, 260) : undefined,
+      });
+    }
+    return NextResponse.json({ results: out });
+  }
+
   return NextResponse.json({ error: "unknown step" }, { status: 400 });
 }
