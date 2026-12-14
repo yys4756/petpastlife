@@ -270,10 +270,28 @@ export function ResultCard({
             gap: "0.5rem",
             fontSize: "0.875rem",
             color: "#374151",
-            marginBottom: funnelPosts.length > 0 ? "0.75rem" : 0,
+            marginBottom: "0.5rem",
           }}
         >
           ⭐ {isKo ? `${petName}의 오늘의 별자리 운세` : `${petName}'s daily horoscope`}
+        </div>
+      </Link>
+
+      <Link href="/compatibility" style={{ textDecoration: "none" }}>
+        <div
+          style={{
+            border: "1px solid #E5E7EB",
+            borderRadius: "0.5rem",
+            padding: "0.875rem",
+            display: "flex",
+            alignItems: "center",
+            gap: "0.5rem",
+            fontSize: "0.875rem",
+            color: "#374151",
+            marginBottom: funnelPosts.length > 0 ? "0.75rem" : 0,
+          }}
+        >
+          💞 {isKo ? `${petName}와 나의 궁합` : `You & ${petName} — compatibility`}
         </div>
       </Link>
 

@@ -291,9 +291,11 @@ export function HomePageClient({
                 ⭐ {isKo ? "내 반려동물 운세" : "My Pet's Horoscope"}
               </div>
             </Link>
-            <div style={{ border: "1px solid #E5E7EB", borderRadius: "0.5rem", padding: "0.875rem", display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.875rem", color: "#D1D5DB" }}>
-              + {isKo ? "곧 추가" : "Coming soon"}
-            </div>
+            <Link href="/compatibility" style={{ textDecoration: "none" }}>
+              <div style={{ border: "1px solid #E5E7EB", borderRadius: "0.5rem", padding: "0.875rem", display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.875rem", color: "#374151" }}>
+                💞 {isKo ? "나와의 궁합" : "Owner Compatibility"}
+              </div>
+            </Link>
           </div>
         </div>
 
