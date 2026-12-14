@@ -338,7 +338,7 @@ function buildFallback(args: {
 
   const shareLines: string[] = [
     `${ownerName} × ${petName}: ${score}% and happily stuck with each other.`,
-    `${score}% compatible — ${petName} already knew.`,
+    `${score}% compatible: ${petName} already knew.`,
     `${ownerName} + ${petName}: ${score}% of pure household chemistry.`,
   ];
 

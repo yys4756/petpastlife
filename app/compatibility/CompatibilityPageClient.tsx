@@ -14,6 +14,12 @@ type Tier = "soulmate" | "inseparable" | "bestFriends" | "growing" | "chaotic";
 const SPECIES: SpeciesKey[] = ["cat", "dog", "rabbit", "bird", "hamster", "guinea_pig", "other"];
 
 const ELEMENT_KO: Record<string, string> = { Fire: "불", Earth: "흙", Air: "공기", Water: "물" };
+
+const SIGN_KO: Record<string, string> = {
+  Aries: "양자리", Taurus: "황소자리", Gemini: "쌍둥이자리", Cancer: "게자리",
+  Leo: "사자자리", Virgo: "처녀자리", Libra: "천칭자리", Scorpio: "전갈자리",
+  Sagittarius: "사수자리", Capricorn: "염소자리", Aquarius: "물병자리", Pisces: "물고기자리",
+};
 const VIBES: VibeKey[] = ["cozy", "adventure", "social", "planner", "dreamer", "busy"];
 
 type CompatibilityData = {
@@ -310,7 +316,7 @@ export function CompatibilityPageClient({ lang }: { lang: Lang }) {
               </div>
               {result.ownerSign && (
                 <div style={{ fontSize: "0.7rem", color: "#9CA3AF", marginTop: "0.6rem" }}>
-                  {result.ownerSign} ·{" "}
+                  {lang === "ko" ? SIGN_KO[result.ownerSign] ?? result.ownerSign : result.ownerSign} ·{" "}
                   {lang === "ko"
                     ? `${ELEMENT_KO[result.ownerElement ?? ""] ?? ""} 기운 × ${ELEMENT_KO[result.petElement ?? ""] ?? ""} ${speciesLabel}`
                     : `${result.ownerElement ?? ""} owner × ${result.petElement ?? ""} ${speciesLabel}`}
