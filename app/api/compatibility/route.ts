@@ -5,7 +5,7 @@
  *
  * 설계
  *  · 점수는 서버에서 결정론적으로 계산한다 (같은 입력 → 같은 점수).
- *  · AI(Gemma)는 그 점수를 설명하는 글만 쓴다. 점수를 바꾸지 않는다.
+ *  · AI(Gemini 3.5 Flash Lite)는 그 점수를 설명하는 글만 쓴다. 점수를 바꾸지 않는다.
  *  · AI가 실패해도 결과는 항상 나온다 — 결정론적 폴백 문구로 응답.
  */
 
@@ -14,11 +14,14 @@ import { GoogleGenAI, Type } from "@google/genai";
 
 export const maxDuration = 60;
 
-/** AI가 느릴 때 사용자를 기다리게 하지 않기 위한 응답 상한 */
+/** AI가 느릴 때 사용자를 기다리게 하지 않기 위한 응답 상한 (모델별 10초) */
 const AI_DEADLINE_MS = 20000;
 
-const MODEL_PRIMARY = "gemma-4-31b-it";
-const MODEL_FALLBACK = "gemma-4-26b-a4b-it";
+/**
+ * 2026-12-14 실제 키로 검증: 두 모델 모두 JSON 스키마를 지키고 빠르다.
+ * gemma-4-* 는 20초 이상 + JSON 모드 미준수라 교체했다.
+ */
+const MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"] as const;
 
 type Element = "Fire" | "Earth" | "Air" | "Water";
 type Tier = "soulmate" | "inseparable" | "bestFriends" | "growing" | "chaotic";
@@ -350,17 +353,24 @@ function buildFallback(args: {
   };
 }
 
-async function generate(ai: GoogleGenAI, model: string, prompt: string) {
-  return ai.models.generateContent({
-    model,
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      temperature: 0.95,
-      maxOutputTokens: 600,
-      responseMimeType: "application/json",
-      responseSchema: RESPONSE_SCHEMA,
-    },
-  });
+async function generate(ai: GoogleGenAI, model: string, prompt: string, budgetMs: number) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), budgetMs);
+  try {
+    return await ai.models.generateContent({
+      model,
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: {
+        temperature: 0.95,
+        maxOutputTokens: 600,
+        responseMimeType: "application/json",
+        responseSchema: RESPONSE_SCHEMA,
+        abortSignal: controller.signal,
+      },
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // ─── 핸들러 ─────────────────────────────────────────────
@@ -467,26 +477,28 @@ export async function POST(req: NextRequest) {
     });
 
     try {
-      const deadline = new Promise<never>((_, reject) => {
-        setTimeout(() => reject(new Error("AI_DEADLINE")), AI_DEADLINE_MS);
-      });
+      const t1 = Date.now();
+      let raw = "";
+      let lastError = "";
 
-      let response;
-      try {
-        response = await Promise.race([generate(ai, MODEL_PRIMARY, prompt), deadline]);
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        const retryable =
-          msg.includes("429") ||
-          msg.includes("RESOURCE_EXHAUSTED") ||
-          msg.includes("UNAVAILABLE") ||
-          msg.includes("503") ||
-          msg.includes("500");
-        if (!retryable) throw err;
-        response = await Promise.race([generate(ai, MODEL_FALLBACK, prompt), deadline]);
+      for (const model of MODELS) {
+        const remaining = AI_DEADLINE_MS - (Date.now() - t1);
+        if (remaining < 3000) break;
+        try {
+          const response = await generate(ai, model, prompt, Math.min(10000, remaining));
+          raw = response.text ?? "";
+          if (raw.trim()) {
+            console.log(`[compatibility] AI ok ${Date.now() - t1}ms via ${model}`);
+            break;
+          }
+          lastError = `${model}: empty response`;
+        } catch (err) {
+          lastError = err instanceof Error ? err.message : String(err);
+          console.error(`[compatibility] ${model} failed: ${lastError.slice(0, 140)}`);
+        }
       }
 
-      const raw = response.text ?? "";
+      if (!raw.trim()) throw new Error(lastError || "AI_DEADLINE");
       const data = JSON.parse(raw) as {
         chemistry?: string;
         sweet_spots?: unknown;

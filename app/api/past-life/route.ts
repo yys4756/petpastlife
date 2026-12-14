@@ -1,15 +1,27 @@
 /**
  * POST /api/past-life
  * ─────────────────────────────────────────────────────────
- * 펫 사진 + 이름 + 성별 → Gemma 4 31B → 구조화 JSON (8 필드)
+ * 펫 사진 + 이름 + 성별 → Gemini 3.5 Flash Lite → 구조화 JSON (8 필드)
+ *
+ * 모델 선택 (2026-12-14 실제 키로 검증, 208KB 사진 기준)
+ *  · gemini-3.5-flash-lite : 2.2s, 8필드 JSON 정상 — 기본
+ *  · gemini-3.1-flash-lite : 3.2s, 8필드 JSON 정상 — 1차 폴백
+ *  · gemini-3.5-flash      : 8.4s (thinking 토큰 사용) — 마지막 폴백
+ *  · gemma-4-31b-it        : 22s에 JSON 모드도 지키지 않음 → 60s 504의 주범이라 제외
+ *  · gemma-4-26b-a4b-it    : 503 high demand, 429 잦음 → 제외
+ *  · gemini-2.5-flash(-lite): 신규 사용자에게 404 ("no longer available to new users")
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI, Type } from "@google/genai";
 
-const MODEL_PRIMARY  = "gemma-4-31b-it";
-const MODEL_FALLBACK = "gemma-4-26b-a4b-it";
+const MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"] as const;
 const MAX_BYTES = 10 * 1024 * 1024;
+
+/** 모델 한 번 호출에 주는 시간 */
+const ATTEMPT_TIMEOUT_MS = 20000;
+/** 이 엔드포인트 전체 예산 (maxDuration 60s 안에서 여유를 남긴다) */
+const TOTAL_BUDGET_MS = 52000;
 
 export const maxDuration = 60;
 
@@ -110,39 +122,42 @@ CONTENT RULES
 8. PROOFREAD every field: no duplicated words, no typos, no awkward phrases. Each field must be a complete, grammatical sentence.`;
 }
 
-// ────────────────────────────────────────────────────────
-// Google API 일시 장애 (500/503/INTERNAL/UNAVAILABLE) 시 자동 재시도
-// 1초 → 2초 backoff, 최대 2번 재시도
-// ────────────────────────────────────────────────────────
-async function generateWithRetry(
+/** 일시 장애(429/500/503/시간 초과)만 한 번 더 시도한다. */
+function isRetryable(msg: string): boolean {
+  return (
+    msg.includes("429") ||
+    msg.includes("RESOURCE_EXHAUSTED") ||
+    msg.includes("500") ||
+    msg.includes("INTERNAL") ||
+    msg.includes("503") ||
+    msg.includes("UNAVAILABLE") ||
+    msg.includes("DEADLINE_EXCEEDED") ||
+    msg.includes("aborted") ||
+    msg.includes("timeout")
+  );
+}
+
+type RequestConfig = {
+  model: string;
+  contents: unknown;
+  config: Record<string, unknown>;
+};
+
+async function generateOnce(
   ai: GoogleGenAI,
-  requestConfig: Parameters<typeof ai.models.generateContent>[0],
-  maxRetries = 2,
+  requestConfig: RequestConfig,
+  budgetMs: number,
 ) {
-  let lastError: unknown;
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    try {
-      return await ai.models.generateContent(requestConfig);
-    } catch (err) {
-      lastError = err;
-      const errMsg = err instanceof Error ? err.message : String(err);
-      const isRetryable =
-        errMsg.includes("500") ||
-        errMsg.includes("INTERNAL") ||
-        errMsg.includes("UNAVAILABLE") ||
-        errMsg.includes("503") ||
-        errMsg.includes("DEADLINE_EXCEEDED");
-
-      if (!isRetryable || attempt === maxRetries) throw err;
-
-      const delay = Math.pow(2, attempt) * 1000; // 1s, 2s
-      console.log(
-        `[past-life] retry ${attempt + 1}/${maxRetries} after ${delay}ms: ${errMsg.slice(0, 100)}`,
-      );
-      await new Promise((r) => setTimeout(r, delay));
-    }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), budgetMs);
+  try {
+    return await ai.models.generateContent({
+      ...requestConfig,
+      config: { ...requestConfig.config, abortSignal: controller.signal },
+    } as Parameters<typeof ai.models.generateContent>[0]);
+  } finally {
+    clearTimeout(timer);
   }
-  throw lastError;
 }
 
 export async function POST(req: NextRequest) {
@@ -189,7 +204,7 @@ export async function POST(req: NextRequest) {
     const ai = new GoogleGenAI({ apiKey });
     const prompt = buildPrompt(name, gender, personality);
 
-    const requestConfig = (model: string) => ({
+    const requestConfig = (model: string): RequestConfig => ({
       model,
       contents: [
         {
@@ -208,56 +223,56 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    let response;
-    try {
-      response = await generateWithRetry(ai, requestConfig(MODEL_PRIMARY));
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      const isRateLimited =
-        msg.includes("429") || msg.includes("RESOURCE_EXHAUSTED");
-      if (!isRateLimited) throw err;
-      console.log("[past-life] 31b rate limited → fallback to 26b");
-      response = await generateWithRetry(ai, requestConfig(MODEL_FALLBACK));
+    let data: Record<string, unknown> | null = null;
+    let lastError = "All models failed";
+
+    for (const model of MODELS) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const remaining = TOTAL_BUDGET_MS - (Date.now() - t0);
+        if (remaining < 4000) break;
+
+        try {
+          const response = await generateOnce(
+            ai,
+            requestConfig(model),
+            Math.min(ATTEMPT_TIMEOUT_MS, remaining),
+          );
+          const rawText = response.text ?? "";
+          const parsed = JSON.parse(rawText) as Record<string, unknown>;
+          if (
+            !parsed ||
+            typeof parsed.character_name !== "string" ||
+            !Array.isArray(parsed.echoes) ||
+            !Array.isArray(parsed.hashtags)
+          ) {
+            throw new Error("incomplete JSON");
+          }
+          data = parsed;
+          console.log(`[past-life] OK ${Date.now() - t0}ms ${model} ${data.character_name}`);
+          break;
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          lastError = `[${model} #${attempt + 1}] ${msg.slice(0, 160)}`;
+          console.error(`[past-life] ${lastError}`);
+          if (!isRetryable(msg)) break; // 형식 오류·권한 오류는 다음 모델로
+          if (attempt === 0) await new Promise((r) => setTimeout(r, 400));
+        }
+      }
+      if (data) break;
     }
 
-    const rawText = response.text ?? "{}";
-
-    let data;
-    try {
-      data = JSON.parse(rawText);
-    } catch (e) {
-      console.error("[past-life] JSON parse failed:", rawText.slice(0, 500));
+    if (!data) {
+      console.error(`[past-life] FAIL ${Date.now() - t0}ms ${lastError}`);
       return NextResponse.json(
-        { error: "AI returned invalid response. Try again." },
-        { status: 502 },
-      );
-    }
-
-    console.log(
-      `[past-life] OK  ${Date.now() - t0}ms  ${data.character_name ?? "?"}`,
-    );
-
-    return NextResponse.json({ result: data });
-  } catch (err) {
-    console.error(`[past-life] FAIL ${Date.now() - t0}ms`, err);
-    const msg = err instanceof Error ? err.message : "Unknown error";
-
-    // Google API 일시 장애 → 사용자에게 친화적인 메시지로 변환
-    if (
-      msg.includes("500") ||
-      msg.includes("INTERNAL") ||
-      msg.includes("503") ||
-      msg.includes("UNAVAILABLE")
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            "The AI service is busy right now. Please try again in a moment.",
-        },
+        { error: "The AI service is busy right now. Please try again in a moment." },
         { status: 503 },
       );
     }
 
+    return NextResponse.json({ result: data });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Unknown error";
+    console.error(`[past-life] FAIL ${Date.now() - t0}ms`, msg);
     return NextResponse.json(
       { error: `Generation failed: ${msg}` },
       { status: 500 },
