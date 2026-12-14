@@ -272,6 +272,94 @@ select.text-input {
   cursor: wait;
 }
 
+/* ─── Form section label (궁합 폼) ─── */
+.form-section-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #6B1F2C;
+  margin-top: 0.25rem;
+  margin-bottom: -0.5rem;
+}
+
+/* ─── Compatibility score meter ─── */
+.compat-meter {
+  width: 100%;
+  max-width: 18rem;
+  height: 8px;
+  margin: 0.9rem auto 0;
+  background-color: #EDEBE4;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.compat-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #6B1F2C 0%, #A8434F 100%);
+  border-radius: 9999px;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ─── Nav ─── */
+.site-nav {
+  width: 100%;
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.site-nav-brand {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.site-nav-brand-text {
+  font-weight: 600;
+  font-size: 1rem;
+  color: white;
+}
+
+.site-nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.site-nav-link {
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.55);
+  transition: color 0.2s, background-color 0.2s;
+  white-space: nowrap;
+}
+
+.site-nav-link.is-active {
+  color: white;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 560px) {
+  .site-nav { padding: 0.85rem 1rem; }
+  .site-nav-brand-text { display: none; }
+  .site-nav-links { gap: 0.0625rem; }
+  .site-nav-link {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.4rem;
+  }
+}
+
 /* ─── Footer ─── */
 .footer-note {
   text-align: center;

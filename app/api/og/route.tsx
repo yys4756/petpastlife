@@ -21,8 +21,9 @@ async function loadGoogleFont(family: string): Promise<ArrayBuffer> {
   const url = `https://fonts.googleapis.com/css2?family=${familyParam}&display=swap`;
   const css = await fetch(url, {
     headers: {
-      "User-Agent":
-        "Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2228.0 Safari/537.36",
+      // 구식 UA에서는 Google이 WOFF를 주고, Satori가 이를 못 읽어 첫 폰트(Italiana)로
+      // 폴백되는 문제가 있었다. UA를 지정하지 않는 값으로 TTF를 받는다.
+      "User-Agent": "curl/8.0",
     },
   }).then((r) => r.text());
 

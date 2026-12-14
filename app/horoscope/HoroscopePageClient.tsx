@@ -128,6 +128,10 @@ export function HoroscopePageClient({ lang }: { lang: Lang }) {
           <p className="footer-note" style={{ marginTop: "1.5rem" }}>
             <a href="/" style={{ color: "rgba(255,255,255,0.6)" }}>{t.backPastLife[lang]}</a>
             {" · "}
+            <a href="/compatibility" style={{ color: "rgba(255,255,255,0.6)" }}>
+              {translations.nav.compatibility[lang]}
+            </a>
+            {" · "}
             <a href="/blog" style={{ color: "rgba(255,255,255,0.6)" }}>{translations.nav.blog[lang]}</a>
             {" · "}
             <a href="/contact" style={{ color: "rgba(255,255,255,0.6)" }}>{translations.home.contact[lang]}</a>
