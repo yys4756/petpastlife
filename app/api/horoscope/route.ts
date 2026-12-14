@@ -1,10 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
 import Groq from "groq-sdk";
+import { GoogleGenAI, Type } from "@google/genai";
 
 export const maxDuration = 30;
 
-const MODEL_PRIMARY  = "llama-3.3-70b-versatile";
-const MODEL_FALLBACK = "llama-3.1-8b-instant";
+/**
+ * 모델 선택 (2026-12-14 실제 키로 검증)
+ *  · Gemini 3.5 Flash Lite : 텍스트 1.1s, JSON 9필드 정상 — 기본 모델
+ *  · Gemini 3.1 Flash Lite : 텍스트 2.0s — 1차 폴백
+ *  · Groq gpt-oss-20b      : 이 Groq 조직에서 모든 모델이 차단(403)되어 있어 마지막 시도용
+ *                            (console.groq.com/settings/limits 에서 허용하면 자동으로 살아난다)
+ *  · llama-3.3-70b-versatile 은 Groq에서 사라져 404 model_not_found 가 났다.
+ */
+const GEMINI_PRIMARY  = "gemini-3.5-flash-lite";
+const GEMINI_FALLBACK = "gemini-3.1-flash-lite";
+const GROQ_FALLBACK   = "openai/gpt-oss-20b";
+
+/** 모델 한 번 호출에 주는 시간. 넘기면 다음 모델로 넘어간다. */
+const ATTEMPT_TIMEOUT_MS = 12000;
+/** 이 엔드포인트 전체 예산. 넘으면 504 대신 깔끔한 503 을 돌려준다. */
+const TOTAL_BUDGET_MS = 26000;
 
 const ZODIAC = [
   { sign: "Capricorn",  start: [12, 22], end: [1, 19]  },
@@ -20,6 +35,32 @@ const ZODIAC = [
   { sign: "Scorpio",    start: [10, 23], end: [11, 21] },
   { sign: "Sagittarius",start: [11, 22], end: [12, 21] },
 ];
+
+const HOROSCOPE_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    zodiac_sign: { type: Type.STRING },
+    element: { type: Type.STRING, enum: ["Fire", "Earth", "Air", "Water"] },
+    today_summary: { type: Type.STRING },
+    energy: { type: Type.STRING },
+    love: { type: Type.STRING },
+    fortune: { type: Type.STRING },
+    lucky_item: { type: Type.STRING },
+    lucky_number: { type: Type.INTEGER },
+    advice: { type: Type.STRING },
+  },
+  required: [
+    "zodiac_sign",
+    "element",
+    "today_summary",
+    "energy",
+    "love",
+    "fortune",
+    "lucky_item",
+    "lucky_number",
+    "advice",
+  ],
+};
 
 function getZodiac(month: number, day: number): string {
   for (const z of ZODIAC) {
@@ -40,6 +81,11 @@ function buildPrompt(name: string, species: string, zodiac: string, today: strin
 
 The horoscope must be playful, pet-specific (use pet behaviors like napping, chasing, treats, cuddles), and entertaining. Never be negative — always end on a hopeful or funny note.
 
+Rules:
+- zodiac_sign must be exactly "${zodiac}" and element must be one of Fire, Earth, Air, Water.
+- Each text field is one sentence (advice is short and funny).
+- lucky_item is a household object or a treat. lucky_number is a whole number from 1 to 99.
+
 Respond ONLY with valid JSON matching this exact structure:
 {
   "zodiac_sign": "${zodiac}",
@@ -54,17 +100,68 @@ Respond ONLY with valid JSON matching this exact structure:
 }`;
 }
 
-async function generate(groq: Groq, model: string, prompt: string) {
-  return groq.chat.completions.create({
-    model,
-    messages: [{ role: "user", content: prompt }],
-    temperature: 0.9,
-    max_tokens: 500,
-    response_format: { type: "json_object" },
-  });
+/** 남은 전체 예산 안에서 한 번 호출하고, 시간을 넘기면 중단한다. */
+async function withDeadline<T>(fn: (signal: AbortSignal) => Promise<T>, budgetMs: number): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), budgetMs);
+  try {
+    return await fn(controller.signal);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function viaGemini(
+  ai: GoogleGenAI,
+  model: string,
+  prompt: string,
+  budgetMs: number,
+): Promise<string> {
+  const response = await withDeadline(
+    (signal) =>
+      ai.models.generateContent({
+        model,
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        config: {
+          temperature: 0.9,
+          maxOutputTokens: 500,
+          responseMimeType: "application/json",
+          responseSchema: HOROSCOPE_SCHEMA,
+          abortSignal: signal,
+        },
+      }),
+    budgetMs,
+  );
+  return response.text ?? "";
+}
+
+async function viaGroq(
+  apiKey: string,
+  model: string,
+  prompt: string,
+  budgetMs: number,
+): Promise<string> {
+  const groq = new Groq({ apiKey });
+  const completion = await withDeadline(
+    (signal) =>
+      groq.chat.completions.create(
+        {
+          model,
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0.9,
+          max_tokens: 500,
+          response_format: { type: "json_object" },
+        },
+        { signal },
+      ),
+    budgetMs,
+  );
+  return completion.choices[0]?.message?.content ?? "";
 }
 
 export async function POST(req: NextRequest) {
+  const started = Date.now();
+
   try {
     const body = await req.json();
     const name    = (body.name as string | undefined)?.trim();
@@ -76,29 +173,61 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "name, species, month, and day are required." }, { status: 400 });
     }
 
-    const apiKey = process.env.GROQ_API_KEY;
-    if (!apiKey) return NextResponse.json({ error: "Server misconfigured." }, { status: 500 });
+    const geminiKey = process.env.GEMINI_API_KEY;
+    const groqKey   = process.env.GROQ_API_KEY;
+    if (!geminiKey && !groqKey) {
+      return NextResponse.json({ error: "Server misconfigured." }, { status: 500 });
+    }
 
-    const groq   = new Groq({ apiKey });
     const zodiac = getZodiac(month, day);
     const today  = new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
     const prompt = buildPrompt(name, species, zodiac, today);
 
-    let completion;
-    try {
-      completion = await generate(groq, MODEL_PRIMARY, prompt);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (!msg.includes("429") && !msg.includes("rate") && !msg.includes("quota")) throw err;
-      completion = await generate(groq, MODEL_FALLBACK, prompt);
+    const gemini = geminiKey ? new GoogleGenAI({ apiKey: geminiKey }) : null;
+
+    const attempts: { label: string; run: (budgetMs: number) => Promise<string> }[] = [];
+    if (gemini) {
+      attempts.push({ label: GEMINI_PRIMARY,  run: (b) => viaGemini(gemini, GEMINI_PRIMARY, prompt, b) });
+      attempts.push({ label: GEMINI_FALLBACK, run: (b) => viaGemini(gemini, GEMINI_FALLBACK, prompt, b) });
+    }
+    if (groqKey) {
+      attempts.push({ label: GROQ_FALLBACK, run: (b) => viaGroq(groqKey, GROQ_FALLBACK, prompt, b) });
     }
 
-    const raw = completion.choices[0]?.message?.content ?? "{}";
-    let data;
-    try {
-      data = JSON.parse(raw);
-    } catch {
-      return NextResponse.json({ error: "AI returned invalid response. Try again." }, { status: 502 });
+    let data: Record<string, unknown> | null = null;
+    let lastError = "All models failed";
+
+    for (const attempt of attempts) {
+      const remaining = TOTAL_BUDGET_MS - (Date.now() - started);
+      if (remaining < 3000) break;
+      try {
+        const raw = await attempt.run(Math.min(ATTEMPT_TIMEOUT_MS, remaining));
+        const parsed = JSON.parse(raw) as Record<string, unknown>;
+        if (!parsed || typeof parsed !== "object" || !parsed.today_summary) {
+          throw new Error("incomplete JSON");
+        }
+        data = parsed;
+        console.log(`[horoscope] OK ${Date.now() - started}ms via ${attempt.label}`);
+        break;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        lastError = `[${attempt.label}] ${msg}`;
+        console.error(`[horoscope] ${lastError}`);
+      }
+    }
+
+    if (!data) {
+      return NextResponse.json(
+        { error: "The AI service is busy right now. Please try again in a moment." },
+        { status: 503 },
+      );
+    }
+
+    // 스키마가 보장하지만, 방어적으로 별자리/원소를 바로잡는다.
+    data.zodiac_sign = zodiac;
+    if (typeof data.lucky_number !== "number") {
+      const n = Number(data.lucky_number);
+      data.lucky_number = Number.isFinite(n) ? n : 7;
     }
 
     return NextResponse.json({ result: data });
