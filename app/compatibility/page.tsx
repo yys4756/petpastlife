@@ -6,7 +6,7 @@ import { CompatibilityPageClient } from "./CompatibilityPageClient";
 const BASE = "https://pawlabo.com";
 
 export const metadata: Metadata = {
-  title: "Pet & Owner Compatibility Test | Paw Labo",
+  title: "Pet & Owner Compatibility Test",
   description:
     "How compatible are you and your pet? Get a free AI compatibility score, your chemistry, and a shareable 1080×1080 card. Cats, dogs, rabbits and more.",
   keywords: [
