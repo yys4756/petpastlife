@@ -14,6 +14,9 @@ import { GoogleGenAI, Type } from "@google/genai";
 
 export const maxDuration = 60;
 
+/** AI가 느릴 때 사용자를 기다리게 하지 않기 위한 응답 상한 */
+const AI_DEADLINE_MS = 20000;
+
 const MODEL_PRIMARY = "gemma-4-31b-it";
 const MODEL_FALLBACK = "gemma-4-26b-a4b-it";
 
@@ -224,6 +227,47 @@ const PET_TRAIT: Record<Personality, string> = {
   bold: "no-fear boldness",
 };
 
+type FallbackCtx = {
+  ownerName: string;
+  petName: string;
+  speciesLabel: string;
+  energy: string;
+  trait: string;
+  score: number;
+  tier: Tier;
+  seed: number;
+};
+
+/** 찰떡 포인트 문장 풀 — 조합마다 다른 3개가 뽑히도록 해시로 섞는다 */
+const SPOT_POOL: ((c: FallbackCtx) => string)[] = [
+  (c) => `${c.petName} reads ${c.ownerName}'s mood before words happen.`,
+  () => `Shared snack negotiations, always ending in a split.`,
+  (c) => `${c.petName} claims the warmest spot on the couch — yours.`,
+  () => `Weekend plans are made for two, never for one.`,
+  (c) => `Phone photos: about 90% of them are ${c.petName}.`,
+  (c) => `${c.ownerName} brings ${c.energy}; ${c.petName} brings ${c.trait}.`,
+  () => `Both of you recharge in the same quiet corner.`,
+  () => `Same greeting at the door, every single day.`,
+  (c) => `${c.petName} rules the bed; ${c.ownerName} pretends not to notice.`,
+  () => `One sunbeam, two nappers, a perfect afternoon.`,
+  (c) => `The full ${c.speciesLabel} routine: stretch, stare, demand snack.`,
+  (c) => `${c.ownerName} plans the walk; ${c.petName} decides the route.`,
+  () => `Both of you are terrible at leaving the house on time.`,
+  () => `A shared language of tiny sounds and long looks.`,
+];
+
+function pick<T>(pool: T[], seed: number, count: number): T[] {
+  const out: T[] = [];
+  let idx = seed % pool.length;
+  let step = 1 + (seed % Math.max(1, pool.length - 1));
+  while (out.length < count && out.length < pool.length) {
+    if (!out.includes(pool[idx])) out.push(pool[idx]);
+    idx = (idx + step) % pool.length;
+    if (idx === seed % pool.length) step = 1;
+  }
+  return out;
+}
+
 function buildFallback(args: {
   ownerName: string;
   petName: string;
@@ -232,60 +276,77 @@ function buildFallback(args: {
   personality: Personality | null;
   score: number;
   tier: Tier;
+  seed: number;
 }): { chemistry: string; sweet_spots: string[]; watch_out: string; share_line: string } {
-  const { ownerName, petName, speciesLabel, vibe, personality, score, tier } = args;
-  const energy = vibe ? VIBE_ENERGY[vibe] : "steady everyday energy";
-  const trait = personality ? PET_TRAIT[personality] : "small daily rituals";
-
-  const chemistry: Record<Tier, string> = {
-    soulmate: `${ownerName} and ${petName} run on the same rhythm — one look across the room and the plan is settled.`,
-    inseparable: `${petName} follows ${ownerName} from room to room, and neither of you would call that a problem.`,
-    bestFriends: `${ownerName}'s ${energy} gives ${petName} a daily adventure; ${petName} gives it back as pure loyalty.`,
-    growing: `You two speak slightly different languages — ${ownerName} plans, ${petName} improvises — and it mostly works.`,
-    chaotic: `Total opposites: ${ownerName} keeps the schedule, ${petName} keeps the chaos, and somehow the day still ends on the couch.`,
+  const { ownerName, petName, speciesLabel, vibe, personality, score, tier, seed } = args;
+  const ctx: FallbackCtx = {
+    ownerName,
+    petName,
+    speciesLabel,
+    energy: vibe ? VIBE_ENERGY[vibe] : "steady everyday energy",
+    trait: personality ? PET_TRAIT[personality] : "small daily rituals",
+    score,
+    tier,
+    seed,
   };
 
-  const sweet_spots: Record<Tier, string[]> = {
+  const chemistry: Record<Tier, string[]> = {
     soulmate: [
-      `Same clock: naps, meals, and one long evening walk.`,
-      `${petName} reads ${ownerName}'s mood before words happen.`,
-      `Quiet company that never needs filling with talk.`,
+      `${ownerName} and ${petName} run on the same rhythm — one look across the room and the plan is settled.`,
+      `Same wavelength, different species: ${petName} naps when ${ownerName} naps, and the whole house exhales.`,
     ],
     inseparable: [
-      `Bathroom door policy: ${petName} supervises every trip.`,
-      `Shared snack negotiations, always ending in a split.`,
-      `${petName} claims the warmest spot next to ${ownerName}.`,
+      `${petName} follows ${ownerName} from room to room, and neither of you would call that a problem.`,
+      `${ownerName} is ${petName}'s person, and ${petName} is the reason ${ownerName} never really sits alone.`,
     ],
     bestFriends: [
-      `${ownerName} brings ${energy}; ${petName} brings ${trait}.`,
-      `Weekend plans are made for two, never for one.`,
-      `Photos on the phone: 90% of them are ${petName}.`,
+      `${ownerName}'s ${ctx.energy} gives ${petName} a daily adventure; ${petName} gives it back as pure loyalty.`,
+      `Not the same animal, same idea: you two make an excellent team and a slightly chaotic pair of housemates.`,
     ],
     growing: [
-      `${petName} is slowly learning ${ownerName}'s routine.`,
-      `Small wins: the first head-bump, the first recall.`,
-      `Both of you recharge best in the same quiet corner.`,
+      `You two speak slightly different languages — ${ownerName} plans, ${petName} improvises — and it mostly works.`,
+      `Still translating each other: ${ownerName} reads the slow blinks, ${petName} tolerates the schedule.`,
     ],
     chaotic: [
-      `Opposite sleep schedules, same couch at the end.`,
-      `${petName} steals socks; ${ownerName} pretends to mind.`,
-      `Every walk is an argument you both enjoy.`,
+      `Total opposites: ${ownerName} keeps the schedule, ${petName} keeps the chaos, and somehow the day still ends on the couch.`,
+      `A partnership of friendly disagreement — nobody wins the argument, everybody gets a treat afterwards.`,
     ],
   };
 
-  const watchOut: Record<Tier, string> = {
-    soulmate: `You spoil each other, so the 6 a.m. alarm is a suggestion ${petName} ignores.`,
-    inseparable: `${petName} will object loudly the first time ${ownerName} leaves for a weekend.`,
-    bestFriends: `Two adventurers, one budget — someone keeps buying unnecessary toys.`,
-    growing: `${ownerName} says "just once"; ${petName}, being a ${speciesLabel}, hears "every day, forever".`,
-    chaotic: `Mornings are a negotiation and ${petName} holds the better cards.`,
+  const watchOut: Record<Tier, string[]> = {
+    soulmate: [
+      `You spoil each other, so the 6 a.m. alarm is a suggestion ${petName} ignores.`,
+      `Two soft hearts, one rule: nobody in this house ever says no to a snack.`,
+    ],
+    inseparable: [
+      `${petName} will object loudly the first time ${ownerName} leaves for a weekend.`,
+      `Separation is theoretical: ${petName} has already packed itself into ${ownerName}'s bag.`,
+    ],
+    bestFriends: [
+      `Two adventurers, one budget — someone keeps buying unnecessary toys.`,
+      `${ownerName} says "one more minute"; ${petName} has never accepted that number.`,
+    ],
+    growing: [
+      `${ownerName} says "just once"; ${petName}, being a ${speciesLabel}, hears "every day, forever".`,
+      `${petName} is not ignoring ${ownerName}; it is simply running a different operating system.`,
+    ],
+    chaotic: [
+      `Mornings are a negotiation and ${petName} holds the better cards.`,
+      `${petName} steals ${ownerName}'s spot the moment it is vacated — every time, without exception.`,
+    ],
   };
 
+  const shareLines: string[] = [
+    `${ownerName} × ${petName}: ${score}% and happily stuck with each other.`,
+    `${score}% compatible — ${petName} already knew.`,
+    `${ownerName} + ${petName}: ${score}% of pure household chemistry.`,
+  ];
+
   return {
-    chemistry: chemistry[tier],
-    sweet_spots: sweet_spots[tier],
-    watch_out: watchOut[tier],
-    share_line: `${ownerName} × ${petName}: ${score}% and happily stuck with each other.`,
+    chemistry: chemistry[tier][seed % chemistry[tier].length],
+    sweet_spots: pick(SPOT_POOL, seed, 3).map((f) => f(ctx)),
+    watch_out: watchOut[tier][seed % watchOut[tier].length],
+    share_line: shareLines[seed % shareLines.length],
   };
 }
 
@@ -349,6 +410,18 @@ export async function POST(req: NextRequest) {
     });
     const tier = tierOf(score);
 
+    const seed = hashStr(
+      [
+        ownerName.toLowerCase(),
+        petName.toLowerCase(),
+        speciesKey,
+        month ?? 0,
+        day ?? 0,
+        vibe ?? "",
+        personality ?? "",
+      ].join("|"),
+    );
+
     const fallback = buildFallback({
       ownerName,
       petName,
@@ -357,6 +430,7 @@ export async function POST(req: NextRequest) {
       personality,
       score,
       tier,
+      seed,
     });
 
     const payload = {
@@ -393,13 +467,23 @@ export async function POST(req: NextRequest) {
     });
 
     try {
+      const deadline = new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error("AI_DEADLINE")), AI_DEADLINE_MS);
+      });
+
       let response;
       try {
-        response = await generate(ai, MODEL_PRIMARY, prompt);
+        response = await Promise.race([generate(ai, MODEL_PRIMARY, prompt), deadline]);
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        if (!msg.includes("429") && !msg.includes("RESOURCE_EXHAUSTED")) throw err;
-        response = await generate(ai, MODEL_FALLBACK, prompt);
+        const retryable =
+          msg.includes("429") ||
+          msg.includes("RESOURCE_EXHAUSTED") ||
+          msg.includes("UNAVAILABLE") ||
+          msg.includes("503") ||
+          msg.includes("500");
+        if (!retryable) throw err;
+        response = await Promise.race([generate(ai, MODEL_FALLBACK, prompt), deadline]);
       }
 
       const raw = response.text ?? "";

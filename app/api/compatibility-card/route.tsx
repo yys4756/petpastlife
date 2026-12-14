@@ -192,6 +192,7 @@ export async function POST(req: NextRequest) {
               {photoSrc ? (
                 <img
                   src={photoSrc}
+                  alt=""
                   width={232}
                   height={232}
                   style={{ objectFit: "cover", width: 232, height: 232, borderRadius: 116 }}
