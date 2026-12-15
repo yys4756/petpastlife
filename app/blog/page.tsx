@@ -8,7 +8,7 @@ import { translations, type Lang } from "@/lib/translations";
 const BASE = "https://pawlabo.com";
 
 export const metadata: Metadata = {
-  title: "Paw Labo Blog — Pet Past Lives, Behavior & Horoscopes",
+  title: "Pet Past Lives, Behavior & Horoscopes",
   description: "Stories, science, and history about pets, past lives, and the ancient bond between animals and humans. Paw Labo.",
   alternates: { canonical: `${BASE}/blog` },
   openGraph: {
