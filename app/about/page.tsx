@@ -6,7 +6,7 @@ import { translations, type Lang } from "@/lib/translations";
 const BASE = "https://pawlabo.com";
 
 export const metadata: Metadata = {
-  title: "About Paw Labo — AI Tools for Pet Owners",
+  title: "About — AI Tools for Pet Owners",
   description:
     "Paw Labo uses AI to generate fun, fictional past-life stories and horoscopes for your pet. Free, instant, and surprisingly accurate.",
   alternates: { canonical: `${BASE}/about` },

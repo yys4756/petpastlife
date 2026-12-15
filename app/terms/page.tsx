@@ -6,7 +6,7 @@ import { translations, type Lang } from "@/lib/translations";
 const BASE = "https://pawlabo.com";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — Paw Labo",
+  title: "Terms of Service",
   description:
     "Paw Labo terms of service. Free entertainment tool — all stories are fictional AI-generated content.",
   alternates: { canonical: `${BASE}/terms` },

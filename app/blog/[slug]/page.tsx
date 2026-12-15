@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `${BASE}/blog/${slug}`;
 
   return {
-    title: `${post.title} — Paw Labo`,
+    title: post.title,
     description: post.excerpt,
     alternates: { canonical: url },
     openGraph: {

@@ -6,7 +6,7 @@ import type { Lang } from "@/lib/translations";
 const BASE = "https://pawlabo.com";
 
 export const metadata: Metadata = {
-  title: "Dog Past Life | Paw Labo — Reveal Who Your Dog Was",
+  title: "Dog Past Life — Reveal Who Your Dog Was",
   description: "Discover your dog's past life with AI. Upload a photo and reveal who they were — warrior, healer, noble, or wanderer. Free and instant. Paw Labo.",
   keywords: ["dog past life", "dog past life test", "AI dog reading", "what was my dog in a past life", "free dog reading"],
   alternates: { canonical: `${BASE}/dog-past-life` },

@@ -6,7 +6,7 @@ import { HoroscopePageClient } from "./HoroscopePageClient";
 const BASE = "https://pawlabo.com";
 
 export const metadata: Metadata = {
-  title: "Pet Horoscope | Paw Labo — Daily AI Zodiac Reading",
+  title: "Pet Horoscope — Daily AI Zodiac Reading",
   description:
     "Get your pet's daily horoscope by star sign. Free AI-powered cosmic readings for cats, dogs, rabbits, and more. Paw Labo.",
   alternates: { canonical: `${BASE}/horoscope` },

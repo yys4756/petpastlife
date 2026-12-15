@@ -7,7 +7,7 @@ import { ContactForm } from "./ContactForm";
 const BASE = "https://pawlabo.com";
 
 export const metadata: Metadata = {
-  title: "Contact Paw Labo — Feedback, Privacy Questions & Partnerships",
+  title: "Contact — Feedback, Privacy Questions & Partnerships",
   description:
     "Send Paw Labo a message about feedback, privacy and data questions, bugs, or partnerships. Every message reaches a person, and we usually reply within two business days.",
   alternates: { canonical: `${BASE}/contact` },
